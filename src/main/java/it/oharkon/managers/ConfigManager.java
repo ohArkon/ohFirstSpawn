@@ -75,6 +75,7 @@ public class ConfigManager {
     public boolean hasSpawnConfigured() {
         return config.contains("spawn.world") && !Objects.requireNonNull(config.getString("spawn.world")).isEmpty();
     }
+
     public String getMessage(String key) {
         String message = config.getString("messages." + key, "&cMessaggio non trovato: " + key);
         return message.replace('&', '§');
@@ -124,11 +125,16 @@ public class ConfigManager {
                 player.playSound(player.getLocation(), getTeleportSound(), 1.0f, 1.0f);
             } catch (Exception e) {
                 if (isDebugEnabled()) {
-                    plugin.getLogger().warning("Errore riproduzione suono per " + player.getName() + ": " + e.getMessage());
+                    plugin.getLogger().warning("Error playing sound for " + player.getName() + ": " + e.getMessage());
                 }
             }
         }
     }
+
+    public boolean shouldTeleportAllPlayers() {
+        return config.getBoolean("settings.teleport-join-players", false);
+    }
+
     private String formatLocation(Location loc) {
         return String.format("%.1f, %.1f, %.1f in %s (yaw: %.1f, pitch: %.1f)",
                 loc.getX(), loc.getY(), loc.getZ(), Objects.requireNonNull(loc.getWorld()).getName(), loc.getYaw(), loc.getPitch());

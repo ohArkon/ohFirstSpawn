@@ -76,7 +76,7 @@ public class SpawnCommand implements CommandExecutor {
                 "pitch", String.format("%.1f", location.getPitch()));
 
         if (plugin.getConfigManager().isDebugEnabled()) {
-            plugin.getLogger().info("Spawn impostato da " + player.getName() + " in: " +
+            plugin.getLogger().info("Spawn set by " + player.getName() + " in: " +
                     location.getWorld().getName() + " " + location.getX() + "," + location.getY() + "," + location.getZ());
         }
     }

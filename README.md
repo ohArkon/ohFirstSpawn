@@ -1,13 +1,12 @@
 # ohFirstSpawn
 
-A lightweight and configurable plugin that automatically teleports new players to a designated spawn point on their first join. Perfect for servers that want to ensure all new players start at the same location with a welcoming experience.
-
+A lightweight and configurable plugin that automatically teleports players to a designated spawn point. Can teleport only first-time players or all players on every join.
 ## ✨ Features
 
 - **Automatic Detection**: Identifies first-time players and teleports them after a configurable delay
-- **One-Time Only**: Players are only teleported on their very first join, never again
+- **Flexible Teleportation**: Choose between first-time only or all players on every join
 - **Fully Configurable**: All messages, sounds, and timings can be customized
-- **Multi-Language Support**: Comes with English and Italian configs
+- **Multi-Language Support**: Comes with English configs
 - **Sound Effects**: Optional teleport sounds for better user experience
 - **Permission-Based**: Secure command system with proper permission checks
 - **Lightweight**: Minimal performance impact with efficient player tracking
@@ -78,7 +77,19 @@ settings:
  
   # Sound to play (only if play-sounds is true)
   teleport-sound: ENTITY_ENDERMAN_TELEPORT
+
+
+  # If true, ALL players will be teleported to spawn on join (not just first-time players)
+  teleport-join-players: false
+
+  debug: true
 ```
+### Teleport Modes
+
+The plugin supports two teleportation modes:
+
+- **First-Time Only** (`teleport-join-players: false`): Only new players who have never joined before are teleported to spawn
+- **All-Time join** (`teleport-join-players: true`): Every player is teleported to spawn on every join
 
 ## 🔐 Permissions
 
@@ -105,6 +116,7 @@ settings:
 
 1. **Set spawn location**: Stand where you want new players to spawn and run `/ofs set`
 2. **Check configuration**: Use `/ofs info` to view current spawn settings
+3. **Choose teleport mode**: Set `teleport-join-players` to `true` for all join time or `false` for first-time only
 3. **Customize messages**: Edit the `config.yml` file to change messages and settings
 4. **Reload configuration**: Use `/ofs reload` to apply config changes without restart
 

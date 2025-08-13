@@ -43,3 +43,8 @@ settings:
 
   # Sound to play (only if play-sounds is true)
   teleport-sound: "ENTITY_ENDERMAN_TELEPORT"
+
+  # If true, ALL players will be teleported to spawn on join (not just first-time players)
+  teleport-join-players: false
+
+  debug: true

@@ -23,9 +23,14 @@ public class PlayerListener implements Listener {
         Player player = event.getPlayer();
         UUID playerUUID = player.getUniqueId();
 
-        if (plugin.getDataManager().isFirstTime(playerUUID)) {
+        boolean isFirstTime = plugin.getDataManager().isFirstTime(playerUUID);
+        boolean teleportAllPlayers = plugin.getConfigManager().shouldTeleportAllPlayers();
 
-            plugin.getDataManager().markAsProcessed(playerUUID);
+        if (isFirstTime || teleportAllPlayers) {
+
+            if (isFirstTime) {
+                plugin.getDataManager().markAsProcessed(playerUUID);
+            }
 
             int delay = plugin.getConfigManager().getTeleportDelay();
             new BukkitRunnable() {
@@ -54,6 +59,8 @@ public class PlayerListener implements Listener {
 
         try {
             player.teleport(spawnLocation);
+
+            plugin.getConfigManager().playTeleportSound(player);
 
         } catch (Exception ignored) {
         }
