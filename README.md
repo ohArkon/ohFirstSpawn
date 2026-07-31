@@ -100,7 +100,7 @@ The plugin supports two teleportation modes:
 ## 📋 Compatibility
 
 - **Minecraft Versions**: 1.18+
-- **Server Software**: Spigot, Paper, Purpur
+- **Server Software**: Spigot, Paper, Purpur, Folia
 - **Java**: 17+
 
 ## 📦 Installation

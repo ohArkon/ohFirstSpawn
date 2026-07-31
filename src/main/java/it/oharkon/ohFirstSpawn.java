@@ -12,6 +12,7 @@ public class ohFirstSpawn extends JavaPlugin {
 
     private ConfigManager configManager;
     private DataManager dataManager;
+    private final Object configurationLock = new Object();
 
     @Override
     public void onEnable() {
@@ -44,5 +45,9 @@ public class ohFirstSpawn extends JavaPlugin {
 
     public DataManager getDataManager() {
         return dataManager;
+    }
+
+    public Object getConfigurationLock() {
+        return configurationLock;
     }
 }

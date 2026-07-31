@@ -3,44 +3,52 @@ package it.oharkon.managers;
 import it.oharkon.ohFirstSpawn;
 import org.bukkit.configuration.file.FileConfiguration;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DataManager {
 
     private final ohFirstSpawn plugin;
     private final Set<UUID> processedPlayers;
+    private final Object persistenceLock = new Object();
 
     public DataManager(ohFirstSpawn plugin) {
         this.plugin = plugin;
-        this.processedPlayers = new HashSet<>();
+        this.processedPlayers = ConcurrentHashMap.newKeySet();
         loadData();
     }
 
     private void loadData() {
-        FileConfiguration config = plugin.getConfig();
-
-        if (config.contains("players")) {
-            List<String> playersList = config.getStringList("players");
-            for (String uuidString : playersList) {
-                try {
-                    processedPlayers.add(UUID.fromString(uuidString));
-                } catch (IllegalArgumentException ignored) {
-                }
-            }
+        List<String> playersList;
+        synchronized (plugin.getConfigurationLock()) {
+            FileConfiguration config = plugin.getConfig();
+            playersList = config.contains("players") ? new ArrayList<>(config.getStringList("players")) : List.of();
         }
 
+        for (String uuidString : playersList) {
+            try {
+                processedPlayers.add(UUID.fromString(uuidString));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
     }
 
     public void saveData() {
-        String[] playersArray = processedPlayers.stream()
-                .map(UUID::toString)
-                .toArray(String[]::new);
+        synchronized (persistenceLock) {
+            List<String> players = processedPlayers.stream()
+                    .map(UUID::toString)
+                    .sorted(Comparator.naturalOrder())
+                    .toList();
 
-        plugin.getConfig().set("players", playersArray);
-        plugin.saveConfig();
+            synchronized (plugin.getConfigurationLock()) {
+                plugin.getConfig().set("players", players);
+                plugin.saveConfig();
+            }
+        }
     }
 
     public boolean isFirstTime(UUID playerUUID) {
@@ -48,8 +56,9 @@ public class DataManager {
     }
 
     public void markAsProcessed(UUID playerUUID) {
-        processedPlayers.add(playerUUID);
-        saveData();
+        if (processedPlayers.add(playerUUID)) {
+            saveData();
+        }
     }
 
     public int getTotalProcessedPlayers() {

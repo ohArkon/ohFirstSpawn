@@ -1,21 +1,24 @@
 package it.oharkon.listeners;
 
 import it.oharkon.ohFirstSpawn;
+import it.oharkon.schedulers.PlayerTaskScheduler;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.UUID;
+import java.util.logging.Level;
 
 public class PlayerListener implements Listener {
 
     private final ohFirstSpawn plugin;
+    private final PlayerTaskScheduler playerTaskScheduler;
 
     public PlayerListener(ohFirstSpawn plugin) {
         this.plugin = plugin;
+        this.playerTaskScheduler = new PlayerTaskScheduler(plugin);
     }
 
     @EventHandler
@@ -33,12 +36,7 @@ public class PlayerListener implements Listener {
             }
 
             int delay = plugin.getConfigManager().getTeleportDelay();
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    teleportToSpawn(player);
-                }
-            }.runTaskLater(plugin, delay);
+            playerTaskScheduler.runDelayed(player, delay, () -> teleportToSpawn(player));
         }
     }
 
@@ -58,11 +56,13 @@ public class PlayerListener implements Listener {
         }
 
         try {
-            player.teleport(spawnLocation);
-
-            plugin.getConfigManager().playTeleportSound(player);
-
-        } catch (Exception ignored) {
+            if (player.teleport(spawnLocation)) {
+                plugin.getConfigManager().playTeleportSound(player);
+            }
+        } catch (RuntimeException exception) {
+            if (plugin.getConfigManager().isDebugEnabled()) {
+                plugin.getLogger().log(Level.WARNING, "Unable to teleport " + player.getName() + " to first spawn.", exception);
+            }
         }
     }
 }
