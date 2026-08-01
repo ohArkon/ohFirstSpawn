@@ -103,6 +103,12 @@ The plugin supports two teleportation modes:
 - **Server Software**: Spigot, Paper, Purpur, Folia
 - **Java**: 17+
 
+## 🆕 Version 1.2.0
+
+- Added Folia support with player-bound scheduling for delayed teleports
+- Kept compatibility with Spigot, Paper, and Purpur
+- Improved concurrent player-data handling and cached configuration reads
+
 ## 📦 Installation
 
 1. Download the plugin JAR file from [SpigotMC](https://www.spigotmc.org/resources/ohfirstspawn.127596)
