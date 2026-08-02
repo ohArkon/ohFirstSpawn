@@ -24,7 +24,7 @@ public final class PlayerTaskScheduler {
 
     public PlayerTaskScheduler(Plugin plugin) {
         this.plugin = plugin;
-        this.folia = isFolia();
+        this.folia = detectFolia();
         this.foliaScheduler = folia ? FoliaScheduler.create() : null;
 
         if (folia && foliaScheduler == null) {
@@ -40,6 +40,11 @@ public final class PlayerTaskScheduler {
             return;
         }
 
+        if (safeDelay == 0L) {
+            run(player, task);
+            return;
+        }
+
         if (foliaScheduler == null) {
             return;
         }
@@ -51,7 +56,28 @@ public final class PlayerTaskScheduler {
         }
     }
 
-    private static boolean isFolia() {
+    public void run(Player player, Runnable task) {
+        if (!folia) {
+            Bukkit.getScheduler().runTask(plugin, task);
+            return;
+        }
+
+        if (foliaScheduler == null) {
+            return;
+        }
+
+        try {
+            foliaScheduler.run(player, plugin, task);
+        } catch (ReflectiveOperationException exception) {
+            plugin.getLogger().log(Level.SEVERE, "Unable to schedule a player task on Folia; task was not run.", exception);
+        }
+    }
+
+    public boolean isFolia() {
+        return folia;
+    }
+
+    private static boolean detectFolia() {
         try {
             Class.forName(FOLIA_SERVER_CLASS);
             return true;
@@ -63,10 +89,12 @@ public final class PlayerTaskScheduler {
     private static final class FoliaScheduler {
 
         private final Method getEntityScheduler;
+        private final Method run;
         private final Method runDelayed;
 
-        private FoliaScheduler(Method getEntityScheduler, Method runDelayed) {
+        private FoliaScheduler(Method getEntityScheduler, Method run, Method runDelayed) {
             this.getEntityScheduler = getEntityScheduler;
+            this.run = run;
             this.runDelayed = runDelayed;
         }
 
@@ -74,13 +102,23 @@ public final class PlayerTaskScheduler {
             try {
                 Class<?> entitySchedulerClass = Class.forName(ENTITY_SCHEDULER_CLASS);
                 Method getEntityScheduler = Class.forName("org.bukkit.entity.Entity").getMethod("getScheduler");
+                Method run = entitySchedulerClass.getMethod(
+                        "run", Plugin.class, Consumer.class, Runnable.class
+                );
                 Method runDelayed = entitySchedulerClass.getMethod(
                         "runDelayed", Plugin.class, Consumer.class, Runnable.class, long.class
                 );
-                return new FoliaScheduler(getEntityScheduler, runDelayed);
+                return new FoliaScheduler(getEntityScheduler, run, runDelayed);
             } catch (ClassNotFoundException | NoSuchMethodException exception) {
                 return null;
             }
+        }
+
+        private void run(Player player, Plugin plugin, Runnable task)
+                throws InvocationTargetException, IllegalAccessException {
+            Object scheduler = getEntityScheduler.invoke(player);
+            Consumer<Object> scheduledTask = ignored -> task.run();
+            run.invoke(scheduler, plugin, scheduledTask, null);
         }
 
         private void runDelayed(Player player, Plugin plugin, Runnable task, long delayTicks)

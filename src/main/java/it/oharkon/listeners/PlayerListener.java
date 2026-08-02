@@ -2,6 +2,7 @@ package it.oharkon.listeners;
 
 import it.oharkon.ohFirstSpawn;
 import it.oharkon.schedulers.PlayerTaskScheduler;
+import it.oharkon.schedulers.PlayerTeleporter;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -9,16 +10,17 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.UUID;
-import java.util.logging.Level;
 
 public class PlayerListener implements Listener {
 
     private final ohFirstSpawn plugin;
     private final PlayerTaskScheduler playerTaskScheduler;
+    private final PlayerTeleporter playerTeleporter;
 
     public PlayerListener(ohFirstSpawn plugin) {
         this.plugin = plugin;
         this.playerTaskScheduler = new PlayerTaskScheduler(plugin);
+        this.playerTeleporter = new PlayerTeleporter(plugin, playerTaskScheduler);
     }
 
     @EventHandler
@@ -55,14 +57,10 @@ public class PlayerListener implements Listener {
             return;
         }
 
-        try {
-            if (player.teleport(spawnLocation)) {
+        playerTeleporter.teleport(player, spawnLocation, () -> {
+            if (player.isOnline()) {
                 plugin.getConfigManager().playTeleportSound(player);
             }
-        } catch (RuntimeException exception) {
-            if (plugin.getConfigManager().isDebugEnabled()) {
-                plugin.getLogger().log(Level.WARNING, "Unable to teleport " + player.getName() + " to first spawn.", exception);
-            }
-        }
+        });
     }
 }

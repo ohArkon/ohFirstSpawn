@@ -103,7 +103,12 @@ The plugin supports two teleportation modes:
 - **Server Software**: Spigot, Paper and Purpur (1.18+); Folia (1.19.4+)
 - **Java**: 17+
 
-## 🆕 Version 1.2.0
+## 🆕 Version 1.2.1
+
+- Fixed teleportation on Folia by using its required asynchronous teleport API
+- Ensured post-teleport actions run on the player's owning region
+
+## Version 1.2.0
 
 - Added Folia support with player-bound scheduling for delayed teleports
 - Kept compatibility with Spigot, Paper, and Purpur
